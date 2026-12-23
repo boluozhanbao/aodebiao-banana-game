@@ -26,6 +26,34 @@ button:active { transform: translateY(2px); }
 #game { position: relative; width: 100vw; height: 100vh; height: 100dvh; overflow: hidden; isolation: isolate; }
 #canvas, #danger { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #danger { box-shadow: inset 0 0 95px 12px #e63518cc; opacity: 0; }
+#quickRescue {
+  position:absolute; inset:0; z-index:6; pointer-events:none;
+}
+#quickRescue button {
+  display:none; position:absolute; top:50%; transform:translateY(-50%);
+  width:76px; min-height:86px; padding:10px 7px; border:2px solid #f7e59b;
+  border-radius:18px; background:#174d40eF; color:var(--cream);
+  box-shadow:0 4px 0 #092c27,0 8px 18px #091d1780;
+  font-size:26px; font-weight:900; line-height:1.05;
+  pointer-events:auto; touch-action:manipulation;
+}
+#quickRescue button span { display:block; margin-top:5px; font-size:12px; }
+#quickRescue button.recommended {
+  display:block; background:linear-gradient(#ffdf58,#f6ac22); color:#14392d;
+  border-color:#fff3ad; animation:rescue-pulse .72s ease-in-out infinite alternate;
+}
+#quickRescue button.alternate { display:block; opacity:.68; }
+#quickRescue button:first-child { left:max(10px,env(safe-area-inset-left)); }
+#quickRescue button:last-child { right:max(10px,env(safe-area-inset-right)); }
+#quickRescueHint {
+  position:absolute; top:calc(50% + 53px); left:50%; transform:translateX(-50%);
+  display:none; padding:5px 10px; border-radius:14px; background:#8d321eeF;
+  color:#fff5d5; font-size:12px; font-weight:800; white-space:nowrap;
+}
+@keyframes rescue-pulse {
+  from { box-shadow:0 4px 0 #ad651e,0 0 0 0 #ffdc5540; }
+  to { box-shadow:0 4px 0 #ad651e,0 0 0 9px #ffdc5500; }
+}
 #titleArt { position: absolute; top: max(1.9vh,env(safe-area-inset-top)); left: 1.7vw; width: clamp(220px,min(30vw, 48vh),510px); pointer-events: none; transform: rotate(-5deg); }
 #titleArt h1 { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 #logo { display: block; width: 100%; }
@@ -439,7 +467,8 @@ dialog:has(#homeScene) #actions button { height:44px; }
 }
 #motionPanel {
   position:relative; display:flex; align-items:center; gap:10px; max-width:1150px;
-  margin:0 auto 10px; padding-bottom:10px; border-bottom:1px solid #f7edc744;
+  margin:0 auto 10px; padding:8px 10px 10px; border:1px solid #f7edc744;
+  border-radius:15px; background:#124638b8;
 }
 #motionPanel button {
   min-height:44px; padding:6px 12px; font-size:14px; font-weight:800; border-radius:13px;
@@ -503,15 +532,23 @@ dialog:has(#homeScene) #actions button { height:44px; }
 .mobile .gauges span { font-size:11px; margin-bottom:4px; }
 .mobile .gauges .track { height:5px; }
 .mobile #rideDock #toss {
-  position:absolute; bottom:calc(100% + 36px); left:50%; transform:translateX(-50%); width:38%;
+  position:absolute; bottom:calc(100% + 36px); left:auto; right:0; transform:none; width:34%;
   height:min(26vh,205px); border:0; background:none; box-shadow:none; touch-action:none; opacity:1;
-  align-items:flex-end; justify-content:center; padding-bottom:2px; z-index:0;
+  align-items:flex-end; justify-content:center; padding-bottom:2px; z-index:4;
 }
+.mobile #rideDock #toss.ready { pointer-events:auto; }
 .mobile #tossLabel { display:none; }
 .mobile #toss.ready #tossLabel {
   display:block; background:#ffdb53; color:#15392e; border-radius:12px; font-size:12px; padding:3px 8px;
 }
 .mobile #startButton:disabled { opacity:.65; }
+.mobile #loading #motionPanel {
+  border:2px solid #ffdc55; background:#0f493b; box-shadow:0 3px 0 #092c27;
+}
+.mobile #loading #motionSwitch {
+  background:#ffda46; border-color:#fff1ae; color:#14392d; font-size:15px;
+}
+.mobile #loading #motionHint { color:#fff3c9; font-size:14px; font-weight:700; }
 @media (max-height:520px) and (orientation:landscape) {
   .mobile #loading { padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right)); }
   .mobile #loading #motionPanel { margin-bottom:5px; padding-bottom:5px; }
@@ -522,7 +559,7 @@ dialog:has(#homeScene) #actions button { height:44px; }
   .mobile #rideDock #towButton { height:44px; bottom:calc(100% + 9px); }
   .mobile #rideDock .gauges { bottom:4px; left:50%; transform:translateX(-50%); width:min(36%,216px); }
   .mobile #rideDock #leanPad { width:min(29%,214px); }
-  .mobile #rideDock #toss { bottom:calc(100% + 9px); }
+  .mobile #rideDock #toss { bottom:calc(100% + 9px); right:0; width:26%; }
   .mobile #cutin { bottom:78px; width:20%; }
   .mobile #speedPanel, .mobile #pursuit { left:max(var(--edge),env(safe-area-inset-left)); }
   .mobile #cargoPanel { right:calc(108px + env(safe-area-inset-right)); }
@@ -557,7 +594,7 @@ dialog:has(#homeScene) #actions button { height:44px; }
     <section id="loading" class="dock" aria-label="出发准备">
       <div id="motionPanel" hidden>
         <button type="button" id="motionSwitch" aria-pressed="false">开启体感</button>
-        <div id="motionHint"><span id="motionText" role="status">自动蹬车 · 可选体感转向</span><i id="motionMeter" hidden></i></div>
+        <div id="motionHint"><span id="motionText" role="status">推荐开启：左右扭动手机控制压弯</span><i id="motionMeter" hidden></i></div>
         <button type="button" id="recenter" hidden>校准</button>
       </div>
       <div class="load-row">
@@ -619,6 +656,11 @@ dialog:has(#homeScene) #actions button { height:44px; }
         </div>
       </div>
     </section>
+    <div id="quickRescue" aria-live="polite" hidden>
+      <button type="button" data-quick="left" aria-label="快速向左扶正">←<span>左扶正</span></button>
+      <span id="quickRescueHint">快摔倒，点亮的一侧</span>
+      <button type="button" data-quick="right" aria-label="快速向右扶正">→<span>右扶正</span></button>
+    </div>
     <dialog id="dialog" aria-labelledby="modalTitle">
       <h2 id="modalTitle"></h2>
       <div id="message"></div>
@@ -5884,6 +5926,7 @@ const motion = {
 let padPointer = null;
 let padInput = 0;
 let flick = null;
+const quickTimers = new Map();
 function setMotionPhase(phase, message, problem=false) {
   motion.phase=phase;
   const active=phase==='on';
@@ -5897,7 +5940,7 @@ function setMotionPhase(phase, message, problem=false) {
   $('startButton').disabled=busy;
   if (mode==='paused') $('actions').firstElementChild.disabled=busy;
 }
-function disableMotion(message='自动蹬车 · 触屏左右压弯',problem=false) {
+function disableMotion(message='推荐开启：左右扭动手机控制压弯',problem=false) {
   motion.request++;
   window.removeEventListener('deviceorientation',orientationSample);
   motion.filtered=0;
@@ -5988,8 +6031,44 @@ function syncInput() {
     button.setAttribute('aria-pressed', active);
   }
 }
+function pulseSteer(direction) {
+  if (!mobile || mode!=='driving' || !ride) return;
+  const key='quick-'+direction;
+  const old=quickTimers.get(key);
+  if (old) clearTimeout(old);
+  held.set(key,direction);
+  syncInput();
+  const timer=setTimeout(()=>{
+    if (held.get(key)===direction) {
+      held.delete(key);
+      syncInput();
+    }
+    quickTimers.delete(key);
+  },520);
+  quickTimers.set(key,timer);
+}
+function updateQuickRescue() {
+  const overlay=$('quickRescue');
+  if (!overlay) return;
+  const active=mobile && mode==='driving' && ride &&
+    (ride.rescue>0 || (ride.balance>0 && ride.balance<=24));
+  overlay.hidden=!active;
+  $('quickRescueHint').style.display=active ? 'block' : 'none';
+  if (!active) return;
+  const side=ride.rescue ? ride.rescueSide : Math.sign(ride.line || ride.sway || ride.lean || 1);
+  const correct=side<0 ? 'right' : 'left';
+  for (const button of overlay.querySelectorAll('[data-quick]')) {
+    const recommended=button.dataset.quick===correct;
+    button.classList.toggle('recommended',recommended);
+    button.classList.toggle('alternate',!recommended);
+    button.setAttribute('aria-label',recommended ? '快速扶正，向'+(correct==='left'?'左':'右')+'压' : '向'+(button.dataset.quick==='left'?'左':'右')+'压');
+  }
+  $('quickRescueHint').textContent=ride.rescue ? '救车！按亮起的一侧扶正' : '平衡告急 · 按亮起的一侧';
+}
 function releaseAll() {
   held.clear();
+  for (const timer of quickTimers.values()) clearTimeout(timer);
+  quickTimers.clear();
   padPointer=flick=null;
   padInput=input.tilt=0;
   syncInput();
@@ -6481,6 +6560,7 @@ function updateHud() {
   $('notice').textContent=s.note;
   $('danger').style.opacity=s.rescue ? .95 : clamp((s.strain-.48)*.74,0,.75);
   guidance();
+  updateQuickRescue();
 }
 
 function frame(now) {
@@ -6528,6 +6608,7 @@ function frame(now) {
   const moving=mode==='driving'||mode==='falling';
   if(mode==='loading' || moving) timer+=dt;
   if(moving || !lastDraw || now-lastDraw>(mode==='loading'?40:500)) {
+    if (mobile) updateQuickRescue();
     drawScene(ride,timer,mode==='loading',dockHeight);
     lastDraw=now;
   }
@@ -6633,6 +6714,14 @@ for(const button of actionButtons) {
       if(held.delete(event.pointerId)) syncInput();
     });
   }
+}
+for (const button of document.querySelectorAll('[data-quick]')) {
+  button.addEventListener('pointerdown',event=>{
+    if (event.button!==0) return;
+    event.preventDefault();
+    pulseSteer(button.dataset.quick);
+  });
+  button.addEventListener('contextmenu',event=>event.preventDefault());
 }
 window.addEventListener('blur',()=>{releaseAll();pause();});
 document.addEventListener('visibilitychange',()=>{
