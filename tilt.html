@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#143e35">
-  <title>奥德飙：蕉路长歌 · V0.7 借我一程</title>
+  <title>奥德飙：蕉路长歌 · V0.8 命运同行</title>
   <style>
 * { box-sizing: border-box; }
 :root {
@@ -29,6 +29,28 @@ button:active { transform: translateY(2px); }
 #quickRescue {
   position:absolute; inset:0; z-index:6; pointer-events:none;
 }
+#cinema {
+  position:absolute; inset:0; z-index:5; pointer-events:none; overflow:hidden;
+  display:flex; align-items:flex-end; justify-content:center;
+  padding:0 7vw max(14vh,110px); text-align:center;
+  background:radial-gradient(ellipse at 50% 52%,transparent 26%,#061b1580 100%);
+}
+#cinema::before, #cinema::after {
+  content:""; position:absolute; left:0; right:0; height:8vh; min-height:34px;
+  background:#061611e8; box-shadow:0 0 22px #061611aa;
+}
+#cinema::before { top:0; }
+#cinema::after { bottom:0; }
+#cinema .cinema-caption {
+  position:relative; z-index:1; max-width:min(680px,88vw); padding:12px 20px 14px;
+  border:1px solid #ffdf7599; border-radius:14px; background:#103d35dd;
+  box-shadow:0 5px 18px #061b1580; animation:cinema-in .24s ease-out;
+}
+#cinema small { display:block; color:#ffdc58; font-size:12px; font-weight:900; letter-spacing:.14em; }
+#cinema strong { display:block; margin-top:5px; color:#fff4d0; font-size:clamp(18px,3vw,28px); line-height:1.35; }
+#cinema[data-mood="panic"] .cinema-caption { border-color:#ff9d6d; background:#6f2a20e8; }
+#cinema[data-mood="joy"] .cinema-caption { border-color:#ffe58a; }
+@keyframes cinema-in { from { opacity:0; transform:translateY(14px) scale(.95); } }
 #quickRescue button {
   display:none; position:absolute; top:50%; transform:translateY(-50%);
   width:76px; min-height:86px; padding:10px 7px; border:2px solid #f7e59b;
@@ -561,6 +583,9 @@ dialog:has(#homeScene) #actions button { height:44px; }
   .mobile #rideDock #leanPad { width:min(29%,214px); }
   .mobile #rideDock #toss { bottom:calc(100% + 58px); right:calc(min(29%,214px) + 6px); width:min(27%,112px); height:48px; }
   .mobile #cutin { bottom:78px; width:20%; }
+  .mobile #cinema { padding-bottom:clamp(105px,19vh,150px); }
+  .mobile #cinema::before, .mobile #cinema::after { height:7vh; }
+  .mobile #cinema .cinema-caption { padding:9px 12px 10px; }
   .mobile #speedPanel, .mobile #pursuit { left:max(var(--edge),env(safe-area-inset-left)); }
   .mobile #cargoPanel { right:calc(108px + env(safe-area-inset-right)); }
 }
@@ -656,6 +681,12 @@ dialog:has(#homeScene) #actions button { height:44px; }
         </div>
       </div>
     </section>
+    <div id="cinema" hidden aria-live="polite">
+      <div class="cinema-caption">
+        <small id="cinemaTitle">命运同行</small>
+        <strong id="cinemaLine"></strong>
+      </div>
+    </div>
     <div id="quickRescue" aria-live="polite" hidden>
       <button type="button" data-quick="left" aria-label="快速向左扶正">←<span>左扶正</span></button>
       <span id="quickRescueHint">快摔倒，点亮的一侧</span>
@@ -1913,11 +1944,11 @@ function newRide(cargo) {
     clean: true, banked: 0, fastBank: 0, released: false, boost: 0, rush: 0,
     skid: 0, slip: 0, rescue: 0, rescueSide: 0, rescueHold: 0, rescueCooldown: 0,
     saves: 0, perfects: 0, falls: 0, fall: 0, fallSide: 0, losses: [],
-    note: '', noteTime: 0, noteKind: '', events: makeFateEvents(), activeEvent: null,
+    note: '', noteTime: 0, noteKind: '', events: [...makeFateEvents(), ...makeCompanionStory()], activeEvent: null,
     eventScore: 0, eventResults: [],
     runners: [{glyph:'贫', gap:31, side:-1, shortcutTime:0}, {glyph:'穷', gap:46, side:1, shortcutTime:0}],
     throwTime: 0, tossed: 0, escapes: 0, streak: 0, golden: 0, awakenings: 0,
-    speech: null, traffic: null, passed: 0, draft: 0, gust: 0, maxSpeed: 0,
+    speech: null, cinema: null, cinemaCount: 0, traffic: null, passed: 0, draft: 0, gust: 0, maxSpeed: 0,
     shiftHeld: false, towReach: 0, towCount: 0, towMetres: 0, releases: 0, impacts: 0,
     johnGap: 5, sheltered: false, helpTime: 0, helped: false, pushed: false,
     race: null, raceWon: false,
@@ -1933,9 +1964,23 @@ function makeFateEvents() {
   });
 }
 
+function makeCompanionStory() {
+  const template = companionStoryPool[Math.floor(Math.random() * companionStoryPool.length)];
+  const at = [520, 1268, 1916][Math.floor(Math.random() * 3)];
+  return [{...template, story:true, at, end:at + template.duration, triggered:false, choice:false}];
+}
+
 function speak(s, line, mood = 'grit', priority = 1) {
   if (s.speech?.time > .4 && s.speech.priority > priority) return;
   s.speech = {line, mood, priority, time: 2.35};
+}
+
+function cinematic(s, title, line, mood = 'grit', seconds = 2.35) {
+  if (s.cinema?.time > 0 || s.cinemaCount >= 3) return;
+  speak(s, line, mood, 5);
+  s.speech.time = Math.max(s.speech.time, seconds);
+  s.cinema = {title, line, mood, time: seconds};
+  s.cinemaCount++;
 }
 
 function riderMass(s) {
@@ -1995,12 +2040,12 @@ function chase(s, road, dt) {
     runner.gap = clamp(before + dt * (s.speed - (runner.rest ? 0 : pace)), 0, 62);
     if (before > 12 && runner.gap <= 12 && !s.warned) {
       s.warned = true;
-      speak(s, '拖鞋声？怎么又是你！', 'panic');
+      speak(s, runner.glyph === '贫' ? '贫：拖鞋声？怎么又是你！' : '穷：慢点，我也不想摔。', runner.glyph === '贫' ? 'panic' : 'grit');
     }
     if (runner.gap === 0) {
       const both = s.runners.every(r=>!r.gap);
       feedback(s, both ? '贫穷上车 · 负重 +30%' : '「'+runner.glyph+'」上车 · 负重 +15%', 'drop', 2);
-      speak(s, both ? '你俩倒是也蹬两脚啊！' : '今天怎么只来了一个？', 'panic', 3);
+      speak(s, both ? '贫：你俩倒是也蹬两脚啊！' : runner.glyph === '贫' ? '贫：借我一程，算我赢你。' : '穷：我坐一会儿，家里还等我。', 'panic', 3);
     }
   }
 }
@@ -2012,7 +2057,7 @@ function clearRack(s) {
   }
   s.escapes++;
   feedback(s, '暂时脱贫！', 'boost', 2.2);
-  speak(s, '两位，到站了！', 'joy', 4);
+  cinematic(s, '命运同行', '两位，到站了！', 'joy', 2.35);
 }
 
 // Straight stretches have room for a pass, a deliberate grab and a warning before the bend.
@@ -2057,7 +2102,8 @@ function letGo(s, v, reason) {
     s.releases++;
     s.balance = Math.min(100, s.balance + 10);
     feedback(s, '漂亮松手！蕉币 +8', 'boost', 1.4);
-    speak(s, v.company ? '一辆货车，两家生意！' : '谢了师傅，剩下的我自己蹬！', 'joy', 2);
+    if (v.company) cinematic(s, '借我一程', '一辆货车，两家生意！', 'joy', 2.2);
+    else speak(s, '谢了师傅，剩下的我自己蹬！', 'joy', 2);
   } else if (reason === 'release') {
     feedback(s, '松手滑行 · 借力 ' + Math.round(v.metres) + ' 米', 'clean', 1.25);
   }
@@ -2161,7 +2207,7 @@ function updateCompanions(s, dt) {
   }
   if (!s.race && at >= challenge.start && at < challenge.end) {
     s.race = {gap:-2, time:0, done:false};
-    speak(s, '比到坡底？行，输的请吃蕉！', 'joy', 2);
+    cinematic(s, '命运同行', '贫：“今天还想甩掉我？”', 'panic', 2.2);
     feedback(s, '小黑闪电发起挑战 · 比到谷底', 'event', 1.55);
   }
   const race = s.race;
@@ -2297,6 +2343,7 @@ function updateFateEvents(s, dt) {
       event.triggered = true;
       s.activeEvent = event;
       speak(s, event.line, event.mood, 2);
+      if (event.story) feedback(s, event.title + ' · ' + event.detail, 'event', 1.6);
       if (event.id === 'home') s.stamina = Math.min(100, s.stamina + 30);
       if (event.id === 'rest') {
         for (const r of s.runners) if (r.gap) r.rest = 3;
@@ -2305,6 +2352,20 @@ function updateFateEvents(s, dt) {
   }
   const event = s.activeEvent;
   if (!event) return;
+  if (event.story && !event.choice && event.choose(s)) {
+    event.choice = true;
+    speak(s, event.id === 'crumb' ? '穷：肯停一下，香蕉就不会白掉。' :
+      event.id === 'tow' ? '贫：抓稳了，今天咱们一起借风。' : '穷：扶稳，回家还来得及。', 'joy', 3);
+  }
+  if (event.story && s.distance >= event.end) {
+    const result = event.resolve(s, event);
+    s.eventScore += result.reward || 0;
+    s.eventResults.push({title:event.title, success:Boolean(event.choice)});
+    feedback(s, result.feedback, event.choice ? 'eventWin' : 'eventFail', 1.4);
+    speak(s, result.line, result.mood || 'grit', 3);
+    s.activeEvent = null;
+    return;
+  }
   if (s.distance - event.at > 8) {
     const tooFast = event.id === 'crowd' && s.speed > 10.3;
     if (tooFast || (!s.drifting && s.skid > .48) || Math.abs(s.sway) > .81 || s.rescue) event.unsafe += dt;
@@ -2472,6 +2533,7 @@ function tryRescue(s, direction, dt) {
     s.drift = -s.rescueSide * 1.18;
     s.rescueSide = 0;
     feedback(s, '救回来了！', 'save', .8);
+    if (s.saves === 1) cinematic(s, '车还在，饭也在', '先把车扶正，家里还等着呢。', 'grit', 2.15);
     return s.distance >= finish ? 'complete' : 'driving';
   }
   if (!s.rescue) return fallOff(s);
@@ -2551,6 +2613,10 @@ function advanceRide(s, input, dt) {
   if (s.speech) {
     s.speech.time -= dt;
     if (s.speech.time <= 0) s.speech = null;
+  }
+  if (s.cinema) {
+    s.cinema.time -= dt;
+    if (s.cinema.time <= 0) s.cinema = null;
   }
   s.throwTime = Math.max(0, s.throwTime - dt);
   s.golden = Math.max(0, s.golden - dt);
@@ -5716,6 +5782,20 @@ const fateEventPool = [
   {id:'home', title:'来自家里的牵挂', detail:'体力 +30', duration:32, line:'听见了，爸爸就快到了。', mood:'joy'},
   {id:'rest', title:'贫穷也会累', detail:'追兵歇脚 3 秒', duration:32, line:'穿拖鞋还跑那么快？', mood:'joy'}
 ];
+const companionStoryPool = [
+  {id:'crumb', title:'路边的半串香蕉', detail:'刹车分一串香蕉，继续赶路也行', duration:28,
+    line:'贫：这半串归我？我可不客气。', mood:'panic', choose:s=>s.brake,
+    resolve:(s,event)=>event.choice ? {line:'穷：他肯停下来，今天就少追一段。', mood:'joy', reward:8, feedback:'分蕉给贫穷 · 蕉币 +8'} :
+      {line:'贫：跑得挺快，心却没空。', mood:'grit', reward:0, feedback:'贫穷捡起香蕉，继续追赶'}},
+  {id:'tow', title:'同一辆货车', detail:'车尾黄圈亮起时，按住扒车借力', duration:30,
+    line:'穷：我先替你看尾灯，亮红就松手。', mood:'van', choose:s=>s.traffic?.towing,
+    resolve:(s,event)=>event.choice ? {line:'贫：借来的力，也算今天的力气。', mood:'joy', reward:8, feedback:'命运搭了把手 · 蕉币 +8'} :
+      {line:'穷：没关系，腿还能蹬。', mood:'grit', reward:0, feedback:'穷陪你跑过货车'}},
+  {id:'rainy', title:'山雨里的同行', detail:'快摔倒时扶正，稳住再走', duration:26,
+    line:'贫：雨这么大，你还要赶回家？', mood:'panic', choose:s=>s.saves>0 || s.rescue>0,
+    resolve:(s,event)=>event.choice ? {line:'穷：他没倒下，我们也别停。', mood:'joy', reward:8, feedback:'雨里同行 · 蕉币 +8'} :
+      {line:'贫：我就知道你会摇晃。', mood:'grit', reward:0, feedback:'贫穷在雨里跟紧了'} }
+];
 
 const bookKey = 'aodebiao.days';
 function readBook() {
@@ -6075,6 +6155,7 @@ function releaseAll() {
 }
 function showGame(active) {
   if(mobile) $('loading').prepend($('motionPanel'));
+  if (!active) $('cinema').hidden=true;
   $('hud').hidden=!active;
   $('pause').hidden=!active;
   $('loading').hidden=active;
@@ -6150,12 +6231,14 @@ const instructions = mobile ?
   '<p><b>体感转向</b>　开启后将屏幕朝向自己，握稳校准。像打方向盘一样转动手机，哪边低就往哪边压，转约 18° 压满。暂停可重新校准，左下方可随时滑动接管。</p>'+
   '<p><b>漂移与扒车</b>　向弯内压并按住漂移，金条满后松手回正。车尾黄圈亮起按住扒车，亮红灯就松手，刹车可紧急脱离。</p>'+
   '<p><b>护货与救车</b>　从香蕉货架向上划丢一串，恢复平衡，还能滑倒追兵。快摔倒时朝提示方向转动并稳住。</p>'+
+  '<p><b>命运同行</b>　贫和穷会在路上说话。刹车、扒车或救车，可能改变它们对你的回应。</p>'+
   '<p><b>村中岔路</b>　左转走大路，见到老约翰按住刹车帮忙。右转省 24 米。每串 10 蕉币，家用按天结算。</p>' :
   '<p><b>出发</b>　每串 10 蕉币，家用和存款按天结算。空格蹬车，松开回体力。S 或 ↓ 刹车，A / D 左右压车。手机可同时按多个按钮。</p>' +
   '<p><b>扒货车</b>　车尾黄圈亮起时，重新按住 Shift 或「扒车」借力回体力，轻点方向稳住货架。尾灯亮、喇叭响就松手，奖励 8 蕉币。刹车可紧急脱离，松晚会追尾掉货。</p>' +
   '<p><b>路上同行</b>　跟紧运蕉人省体力。下坡抢在小黑闪电前面到谷底，赢 15 蕉币。村口左压走大路，看到老约翰摔倒可按住刹车帮忙。右压走近道省 24 米。</p>' +
   '<p><b>压弯与飞坡</b>　弯中时速 24 公里以上，方向配合 Shift 漂移。金条蓄满按提示松开，弹射出弯甩掉追兵。连续三次漂亮压弯触发「人蕉合一」。飞坡后松刹回正，木桥前减速居中。</p>' +
-  '<p><b>护货与救车</b>　F 割掉重侧一串，平衡 +16，可滑倒 18 米内的追兵。每个上车的字加重 15%。救车时松开蹬车，按住亮起的方向直到扶稳。</p>';
+  '<p><b>护货与救车</b>　F 割掉重侧一串，平衡 +16，可滑倒 18 米内的追兵。每个上车的字加重 15%。救车时松开蹬车，按住亮起的方向直到扶稳。</p>' +
+  '<p><b>命运同行</b>　贫和穷会在路上说话。刹车、扒车或救车，可能改变它们对你的回应。关键时刻会切入短暂电影化特写。</p>';
 dialog.addEventListener('cancel',event=>{
   if(mode==='loading') return;
   event.preventDefault();
@@ -6197,6 +6280,7 @@ function finishRide() {
   if (s.settled) return;
   s.settled = true;
   releaseAll();
+  $('cinema').hidden=true;
   bell();
   if (bgm) bgm.volume = muted ? 0 : .1;
   const reward = calculateReward(s);
@@ -6481,7 +6565,7 @@ function updateChaseHud(s) {
   special.textContent = hint;
   special.hidden = !hint || s.rescue>0 || s.noteTime>0;
   const cutin = $('cutin');
-  cutin.hidden = !s.speech || s.rescue>0 || mode!=='driving' || Boolean(s.traffic?.warning);
+  cutin.hidden = !s.speech || s.cinema || s.rescue>0 || mode!=='driving' || Boolean(s.traffic?.warning);
   // Leave the left shoulder visible while John is beside the player.
   const besideJohn = s.lastRouteChoice === 'steady' && s.distance >= fork.start && s.distance < roadsideHelp.end+10;
   cutin.classList.toggle('right', besideJohn || (s.pushed && s.distance < roadsideHelp.crest+10));
@@ -6501,6 +6585,16 @@ function updateChaseHud(s) {
     }
     $('quote').textContent=s.speech.line;
   }
+}
+function updateCinema(s) {
+  const overlay=$('cinema');
+  if (!overlay) return;
+  const active=Boolean(s?.cinema) && mode==='driving';
+  overlay.hidden=!active;
+  if (!active) return;
+  overlay.dataset.mood=s.cinema.mood;
+  $('cinemaTitle').textContent=s.cinema.title;
+  $('cinemaLine').textContent=s.cinema.line;
 }
 function drawProfile(at) {
   const ctx = $('profile').getContext('2d');
@@ -6554,6 +6648,7 @@ function updateHud() {
   $('danger').style.opacity=s.rescue ? .95 : clamp((s.strain-.48)*.74,0,.75);
   guidance();
   updateQuickRescue();
+  updateCinema(s);
 }
 
 function frame(now) {
@@ -6570,8 +6665,8 @@ function frame(now) {
     const previousKind=ride.noteKind;
     const wasTowing=ride.traffic?.towing;
     const wasWarning=ride.traffic?.warning;
-    const closeUp = ride.speech?.time > 2 && !ride.rescue;
-    let left=dt*(closeUp ? .75 : 1);
+    const closeUp = (ride.cinema?.time > 0 || ride.speech?.time > 2) && !ride.rescue;
+    let left=dt*(ride.cinema?.time > 0 ? .45 : closeUp ? .75 : 1);
     while(left>0 && mode==='driving') {
       const step=Math.min(left,1/120);
       mode=advanceRide(ride,input,step);
@@ -6654,7 +6749,7 @@ if (mobile) {
 paintLoad($('cargoIcon'),1);
 paintTitle();
 $('startButton').onclick=startRide;
-$('help').onclick=()=>showDialog(mobile ? '体感试玩 · 骑行说明' : 'V0.7 · 借我一程',instructions,[['知道了',()=>{}]]);
+$('help').onclick=()=>showDialog(mobile ? '体感试玩 · 骑行说明' : 'V0.8 · 命运同行',instructions,[['知道了',()=>{}]]);
 $('pause').onclick=pause;
 $('audio').onclick=()=>{
   muted=!muted;
