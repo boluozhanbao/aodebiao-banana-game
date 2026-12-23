@@ -532,8 +532,8 @@ dialog:has(#homeScene) #actions button { height:44px; }
 .mobile .gauges span { font-size:11px; margin-bottom:4px; }
 .mobile .gauges .track { height:5px; }
 .mobile #rideDock #toss {
-  position:absolute; bottom:calc(100% + 36px); left:auto; right:0; transform:none; width:34%;
-  height:min(26vh,205px); border:0; background:none; box-shadow:none; touch-action:none; opacity:1;
+  position:absolute; bottom:calc(100% + 68px); left:auto; right:calc(min(31%,148px) + 8px); transform:none; width:min(30%,120px);
+  height:58px; border:0; background:none; box-shadow:none; touch-action:none; opacity:1;
   align-items:flex-end; justify-content:center; padding-bottom:2px; z-index:4;
 }
 .mobile #rideDock #toss.ready { pointer-events:auto; }
@@ -559,7 +559,7 @@ dialog:has(#homeScene) #actions button { height:44px; }
   .mobile #rideDock #towButton { height:44px; bottom:calc(100% + 9px); }
   .mobile #rideDock .gauges { bottom:4px; left:50%; transform:translateX(-50%); width:min(36%,216px); }
   .mobile #rideDock #leanPad { width:min(29%,214px); }
-  .mobile #rideDock #toss { bottom:calc(100% + 9px); right:0; width:26%; }
+  .mobile #rideDock #toss { bottom:calc(100% + 58px); right:calc(min(29%,214px) + 6px); width:min(27%,112px); height:48px; }
   .mobile #cutin { bottom:78px; width:20%; }
   .mobile #speedPanel, .mobile #pursuit { left:max(var(--edge),env(safe-area-inset-left)); }
   .mobile #cargoPanel { right:calc(108px + env(safe-area-inset-right)); }
@@ -6214,17 +6214,10 @@ function finishRide() {
   else if (s.cargo === selected) motto = '一串没少，连风都搭了把手。';
   const scene = balance >= 0 ? home : '还差 ' + (-balance) + ' 蕉币。他把账记在明天，孩子把热饭推到他面前。';
   const trip = '第 '+s.day+' 天 · '+title;
-  const lifts = s.towCount ? '扒车 '+s.towCount+' 次，借力 '+Math.round(s.towMetres)+' 米，亮灯松手 '+s.releases+' 次（+'+s.releases*8+' 蕉币），追尾 '+s.impacts+' 次' : '全程靠自己蹬车';
-  const company = (s.raceWon ? '赢了小黑闪电（+15 蕉币）' : '小黑闪电先到谷底') + (s.pushed ? '　和老约翰互相搭了把手' : '');
-  const story = trip+'\n送达 '+s.cargo+'/'+selected+' 串 · '+elapsed(s.elapsed)+' · 腾空 '+s.cleanLandings+'/'+s.jumpCount+'（+'+s.jumpTotal+' 蕉币） · 甩脱 '+s.escapes+' 次 · 救车 '+s.saves+' 次 · 摔倒 '+s.falls+' 次\n'+lifts+'\n'+company;
-  const eventText = s.eventResults.map(e=>e.title+(e.success?' +12':'')).join('　');
-  const routeText = (s.lastRouteChoice==='shortcut' ? '山间近道' : '村中大路') + '　极速 '+Math.round(s.maxSpeed*3.6)+' km/h　擦碰 '+s.scrapes+' 次';
   showDialog('到家了', '<canvas id="homeScene" width="1080" height="428" aria-label="夕阳下，贫和穷坐在山坡上，望着一家人亮灯的小屋"></canvas>'+
     '<div class="dialogue">贫　“今天还追吗？”<br>穷　“算了，让他吃完这顿饭吧。”</div>'+
     '<p><b>'+trip+'</b><br>'+scene+'</p>'+
     '<div class="summary"><span>送达<b>'+s.cargo+'/'+selected+' 串</b></span><span>到账<b>+'+reward+'</b></span><span>家用<b>−'+cost+'</b></span><span>存款<b>'+balance+'</b></span></div>'+
-    '<p class="event-log">'+elapsed(s.elapsed)+'　'+routeText+'<br>极限压弯 '+s.perfects+'　漂移 '+s.driftExits+'　稳落 '+s.cleanLandings+'/'+s.jumpCount+'（+'+s.jumpTotal+' 蕉币）　脱贫 '+s.escapes+'　割蕉 '+s.tossed+'　摔倒 '+s.falls+'<br>'+eventText+'</p>'+
-    '<p class="event-log">'+lifts+'<br>'+company+'</p>'+
     '<p class="epilogue">一辆二八大杠，一车香蕉，一家人的今天。</p>'+
     '<div class="motto">'+motto+'</div><button class="secondary" id="copyFortune">复制命运签</button>',
     [['明天继续',backToLoads]]);
@@ -6234,7 +6227,7 @@ function finishRide() {
   drawChaser(ctx,'贫',95,261,92,0,'rest',1);
   drawChaser(ctx,'穷',195,261,92,.5,'rest',1);
   $('actions').firstElementChild.focus({preventScroll:true});
-  $('copyFortune').onclick = ()=>copyFortune('《奥德飙：蕉路长歌》\n'+story+'\n'+motto+'\n'+scene);
+  $('copyFortune').onclick = ()=>copyFortune('《奥德飙：蕉路长歌》\n'+trip+'\n'+scene+'\n'+motto);
 }
 
 function bendCue(s, road) {
