@@ -437,6 +437,102 @@ dialog:has(#homeScene) #actions button { height:44px; }
 @media(max-height:520px) and (orientation:landscape) {
   #rideDock .gauges { width:25%; }
 }
+#motionPanel {
+  position:relative; display:flex; align-items:center; gap:10px; max-width:1150px;
+  margin:0 auto 10px; padding-bottom:10px; border-bottom:1px solid #f7edc744;
+}
+#motionPanel button {
+  min-height:44px; padding:6px 12px; font-size:14px; font-weight:800; border-radius:13px;
+  background:#26584c; border:1px solid #82ac92; color:var(--cream); flex-shrink:0;
+}
+#motionSwitch { display:flex; gap:7px; align-items:center; }
+#motionSwitch::before {
+  content:""; width:12px; height:20px; border:2px solid currentColor; border-radius:4px;
+  transform:rotate(22deg); box-shadow:inset 0 -3px #fff5cf60;
+}
+#motionPanel [aria-pressed="true"] { background:#ffda46; border-color:#fff1ae; color:#14392d; }
+#motionHint { flex:1; font-size:13px; line-height:1.4; color:#e6edd6; }
+#motionHint.problem { color:#ffce91; }
+#motionPanel #recenter { padding-inline:9px; }
+#motionMeter, #wheelTrace {
+  position:relative; display:block; background:#071f1a; height:6px; border-radius:8px;
+  margin:6px 5px 3px; pointer-events:none;
+}
+#motionMeter::before, #wheelTrace::before {
+  content:""; position:absolute; left:50%; top:-2px; height:10px; width:2px; background:#fff9dca3;
+}
+#motionMeter::after, #wheelTrace::after {
+  content:""; position:absolute; left:var(--steer,50%); top:50%; transform:translate(-50%,-50%);
+  height:12px; width:12px; border-radius:50%; background:#ffdc55; border:2px solid #fff2b2;
+}
+#wheelTrace { display:none; }
+.mobile #rideDock {
+  padding:12px max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  border-top:0; box-shadow:none; background:linear-gradient(transparent,#10372feb 75%); pointer-events:none;
+}
+.mobile #rideDock::before, .mobile #rideDock kbd, .mobile [data-action="pedal"] { display:none; }
+.mobile #rideDock .instruments { flex-wrap:nowrap; gap:0; max-width:890px; align-items:flex-end; }
+.mobile #rideDock button { pointer-events:auto; -webkit-touch-callout:none; }
+.mobile #rideDock .pair { flex:none; gap:0; position:relative; z-index:1; }
+.mobile #rideDock #leanPad {
+  width:min(56%,242px); border-radius:32px; background:#103b33f7; border:2px solid #fff0bda3;
+  box-shadow:0 4px 0 #092c27; height:67px; touch-action:none; pointer-events:auto;
+}
+.mobile #rideDock #leanPad button {
+  height:100%; background:transparent; box-shadow:none; border:0; border-radius:30px;
+  padding:0 0 11px; font-size:16px;
+}
+.mobile #rideDock #leanPad .active { color:var(--yellow); background:#fff4b91c; }
+.mobile #rideDock #leanPad .catch { background:#b43819; color:#fff5d8; }
+.mobile #leanPad::before { content:""; width:1px; height:18px; position:absolute; top:14px; left:50%; background:#fff6da5e; }
+.mobile #wheelTrace { display:block; position:absolute; inset:auto 22px 11px; margin:0; }
+.mobile #rideDock .pair:last-child { width:min(31%,148px); }
+.mobile #rideDock [data-action="brake"] {
+  height:70px; font-size:20px; color:#fff5d3; border:2px solid #ffc781; border-radius:25px;
+  background:linear-gradient(#f77a45,#c63e21); box-shadow:0 4px #833421;
+}
+.mobile #rideDock [data-action="brake"].active { background:#9f2b19; box-shadow:none; }
+.mobile #rideDock #towButton {
+  position:absolute; bottom:calc(100% + 13px); width:100%; height:50px; font-size:17px; border-radius:24px;
+}
+.mobile #towButton:not(.urgent):not(.holding):not(.active) { background:linear-gradient(#ffea80,#ffc330); color:#14392d; border-color:#fff1bc; box-shadow:0 4px #af6719; }
+.mobile #rideDock .gauges {
+  flex:none; position:absolute; left:0; bottom:calc(100% + 13px); width:min(57%,250px); gap:9px;
+  padding:7px 10px; border-radius:12px; background:#103b33f5; box-shadow:0 2px 0 #092c2777;
+}
+.mobile .gauges span { font-size:11px; margin-bottom:4px; }
+.mobile .gauges .track { height:5px; }
+.mobile #rideDock #toss {
+  position:absolute; bottom:calc(100% + 36px); left:50%; transform:translateX(-50%); width:38%;
+  height:min(26vh,205px); border:0; background:none; box-shadow:none; touch-action:none; opacity:1;
+  align-items:flex-end; justify-content:center; padding-bottom:2px; z-index:0;
+}
+.mobile #tossLabel { display:none; }
+.mobile #toss.ready #tossLabel {
+  display:block; background:#ffdb53; color:#15392e; border-radius:12px; font-size:12px; padding:3px 8px;
+}
+.mobile #startButton:disabled { opacity:.65; }
+@media (max-height:520px) and (orientation:landscape) {
+  .mobile #loading { padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right)); }
+  .mobile #loading #motionPanel { margin-bottom:5px; padding-bottom:5px; }
+  .mobile #loading #motionPanel button { min-height:38px; }
+  .mobile #rideDock { padding-top:3px; padding-bottom:max(10px,env(safe-area-inset-bottom)); }
+  .mobile #rideDock #leanPad, .mobile #rideDock [data-action="brake"] { height:54px; }
+  .mobile #wheelTrace { bottom:8px; }
+  .mobile #rideDock #towButton { height:44px; bottom:calc(100% + 9px); }
+  .mobile #rideDock .gauges { bottom:4px; left:50%; transform:translateX(-50%); width:min(36%,216px); }
+  .mobile #rideDock #leanPad { width:min(29%,214px); }
+  .mobile #rideDock #toss { bottom:calc(100% + 9px); }
+  .mobile #cutin { bottom:78px; width:20%; }
+  .mobile #speedPanel, .mobile #pursuit { left:max(var(--edge),env(safe-area-inset-left)); }
+  .mobile #cargoPanel { right:calc(108px + env(safe-area-inset-right)); }
+}
+@media (orientation:portrait) and (max-width:700px) {
+  .mobile .plate { top:max(var(--edge),env(safe-area-inset-top)); }
+  .mobile #trip { top:calc(max(var(--edge),env(safe-area-inset-top)) + 51px); }
+  .mobile #pursuit { top:calc(max(var(--edge),env(safe-area-inset-top)) + 106px); }
+  .mobile #coach { top:calc(max(var(--edge),env(safe-area-inset-top)) + 136px); }
+}
   </style>
 </head>
 <body>
@@ -459,6 +555,11 @@ dialog:has(#homeScene) #actions button { height:44px; }
     </nav>
 
     <section id="loading" class="dock" aria-label="出发准备">
+      <div id="motionPanel" hidden>
+        <button type="button" id="motionSwitch" aria-pressed="false">开启体感</button>
+        <div id="motionHint"><span id="motionText" role="status">自动蹬车 · 可选体感转向</span><i id="motionMeter" hidden></i></div>
+        <button type="button" id="recenter" hidden>校准</button>
+      </div>
       <div class="load-row">
         <div class="home-budget">
           <small id="day"></small>
@@ -500,9 +601,10 @@ dialog:has(#homeScene) #actions button { height:44px; }
       </div>
       <div id="rideDock" class="dock">
         <div class="instruments">
-          <div class="pair">
+          <div class="pair" id="leanPad">
             <button data-action="left"><kbd>A</kbd>左压</button>
             <button data-action="right"><kbd>D</kbd>右压</button>
+            <i id="wheelTrace" aria-hidden="true"></i>
           </div>
           <button id="toss" class="secondary"><kbd>F</kbd><span id="tossLabel">割蕉</span></button>
           <div class="gauges">
@@ -2038,7 +2140,7 @@ function updateCompanions(s, dt) {
     s.helpTime = clamp(s.helpTime + dt*(stopping ? 1 : -2), 0, roadsideHelp.hold);
     if (s.helpTime >= roadsideHelp.hold) {
       s.helped = true;
-      feedback(s, '扶起老约翰 · 蹬车出发', 'clean', 2.1);
+      feedback(s, s.autoPedal ? '扶起老约翰 · 松刹出发' : '扶起老约翰 · 蹬车出发', 'clean', 2.1);
       speak(s, '搭把手的事，谁还没摔过。', 'joy', 3);
     }
   }
@@ -2399,7 +2501,11 @@ function advanceRide(s, input, dt) {
   s.elapsed += dt;
   s.noteTime = Math.max(0, s.noteTime - dt);
   s.brake = input.brake;
-  s.pedal = input.pedal && !input.brake && !s.airborne;
+  s.autoPedal = Boolean(input.autoPedal);
+  const racing = s.distance >= challenge.start && s.distance < challenge.end;
+  const coast = (!racing && road.grade < -7 && s.speed > 18) || (s.tired && s.speed > 11);
+  const pedal = s.autoPedal ? !s.rescue && !coast : input.pedal;
+  s.pedal = pedal && !input.brake && !s.airborne;
   if (s.speech) {
     s.speech.time -= dt;
     if (s.speech.time <= 0) s.speech = null;
@@ -2410,9 +2516,11 @@ function advanceRide(s, input, dt) {
   const pressed = shift && !s.shiftHeld;
   s.shiftHeld = shift;
   updateFateEvents(s, dt);
-  const steering = Number(!!input.right) - Number(!!input.left);
-  if (s.rescue > 0) return tryRescue(s, steering, dt);
-  const direction = updateRouteChoice(s, steering);
+  // Carry the full lean angle into the bike physics. Discrete actions require intent.
+  const axis = input.left || input.right ? Number(!!input.right) - Number(!!input.left) : clamp(input.tilt || 0,-1,1);
+  if (s.rescue > 0) return tryRescue(s, Math.abs(axis) > .32 ? Math.sign(axis) : 0, dt);
+  const atFork = !s.lastRouteChoice && s.distance >= fork.prompt;
+  const direction = updateRouteChoice(s, Math.abs(axis) > (atFork ? .44 : .15) ? Math.sign(axis) : 0);
   updateCompanions(s, dt);
   updateTraffic(s, shift, pressed, dt);
   if (s.balance <= 0 || !s.cargo) return fallOff(s);
@@ -2487,7 +2595,7 @@ function advanceRide(s, input, dt) {
   const motion = clamp(s.speed / 4, 0, 1);
   const crossSlope = !road.segment.bend && Math.abs(road.tilt) >= .15;
   const fineSteering = tow || crossSlope || s.gust || road.segment.bridge || road.segment.descent || road.shortcut;
-  const leanTarget = direction * (fineSteering ? .54 : .20 + .80 * clamp(s.speed / 9.5, 0, 1));
+  const leanTarget = atFork ? 0 : axis * (fineSteering ? .54 : .20 + .80 * clamp(s.speed / 9.5, 0, 1));
   const previousLean = s.lean;
   s.lean = ease(s.lean, leanTarget, 9 - 3.2 * heaviness, dt);
   const rotation = (s.lean - previousLean) / dt;
@@ -5532,7 +5640,12 @@ const keys = { KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'righ
   Space: 'pedal', KeyW: 'pedal', ArrowUp: 'pedal', ShiftLeft: 'drift',
   ShiftRight: 'drift', KeyS: 'brake', ArrowDown: 'brake' };
 const held = new Map();
-const input = { pedal: false, brake: false, drift: false, left: false, right: false };
+const mobile = navigator.maxTouchPoints > 0 || matchMedia('(any-pointer: coarse), (max-width: 700px)').matches ||
+  location.pathname.endsWith('/tilt.html') || new URLSearchParams(location.search).has('tilt');
+const input = { pedal: false, brake: false, drift: false, left: false, right: false, tilt:0, autoPedal:mobile };
+$('game').classList.toggle('mobile',mobile);
+$('motionPanel').hidden = !mobile;
+if (mobile) document.title='奥德飙：蕉路长歌 · 体感试玩';
 let selected = Number(loadSlider.value);
 let ride;
 let mode = 'loading';
@@ -5747,11 +5860,128 @@ const sizeObserver = new ResizeObserver(measureDock);
 sizeObserver.observe($('loading'));
 sizeObserver.observe($('rideDock'));
 
+// Project gravity onto the current screen axes. A raw gamma angle can reverse
+// around upright portrait and becomes the wrong axis in landscape.
+function screenRoll(beta,gamma,orientation) {
+  const rad = Math.PI / 180;
+  const x = Math.sin(gamma*rad) * Math.cos(beta*rad);
+  const y = -Math.sin(beta*rad);
+  const a = orientation*rad;
+  const right = x*Math.cos(a) - y*Math.sin(a);
+  const down = -x*Math.sin(a) - y*Math.cos(a);
+  // Limit amplification when the screen is almost flat on a table.
+  return Math.atan2(right, Math.max(.5,down))/rad;
+}
+
+function tiltAxis(degrees) {
+  return Math.sign(degrees) * clamp((Math.abs(degrees)-3)/15,0,1);
+}
+
+const motion = {
+  phase:'off', request:0, angle:0, zero:0, filtered:0, sampleAt:0,
+  started:0, stableSince:0, samples:0
+};
+let padPointer = null;
+let padInput = 0;
+let flick = null;
+function setMotionPhase(phase, message, problem=false) {
+  motion.phase=phase;
+  const active=phase==='on';
+  $('motionSwitch').textContent=active ? '体感已开' : phase==='off' ? '开启体感' : '取消';
+  $('motionSwitch').setAttribute('aria-pressed',String(active));
+  $('motionText').textContent=message;
+  $('motionHint').classList.toggle('problem',problem);
+  $('recenter').hidden=!active;
+  $('motionMeter').hidden=!active;
+  const busy=phase==='calibrating' || phase==='asking';
+  $('startButton').disabled=busy;
+  if (mode==='paused') $('actions').firstElementChild.disabled=busy;
+}
+function disableMotion(message='自动蹬车 · 触屏左右压弯',problem=false) {
+  motion.request++;
+  window.removeEventListener('deviceorientation',orientationSample);
+  motion.filtered=0;
+  setMotionPhase('off',message,problem);
+  if (problem && mode==='driving') feedback(ride,'体感中断 · 请用左下方压车','event',3);
+}
+function calibrateMotion() {
+  motion.started=performance.now();
+  motion.stableSince=motion.sampleAt=motion.samples=motion.filtered=0;
+  setMotionPhase('calibrating','屏幕朝向自己，摆正握稳…');
+}
+function orientationSample(event) {
+  if (!Number.isFinite(event.beta) || !Number.isFinite(event.gamma)) return;
+  const angle=screenRoll(event.beta,event.gamma,screen.orientation?.angle ?? window.orientation ?? 0);
+  const now=performance.now();
+  motion.angle=angle;
+  motion.sampleAt=now;
+  if (motion.phase!=='calibrating' || now-motion.started<160) return;
+  if (!motion.samples || Math.abs(angle-motion.zero)>2.5) {
+    motion.stableSince=now;
+    motion.zero=angle;
+    motion.samples=0;
+  }
+  motion.zero+=(angle-motion.zero)/++motion.samples;
+  if (now-motion.stableSince>=350 && motion.samples>=3) {
+    setMotionPhase('on','左右转动试试 · 转正即回中');
+  }
+}
+async function toggleMotion() {
+  if (motion.phase!=='off') return disableMotion();
+  if (!window.isSecureContext) return disableMotion('体感需要 HTTPS 链接，已用触屏',true);
+  const sensor=window.DeviceOrientationEvent;
+  if (!sensor) return disableMotion('浏览器不支持体感，已用触屏',true);
+  const request=++motion.request;
+  setMotionPhase('asking','请允许浏览器使用运动与方向');
+  try {
+    // Safari requires the permission call in the original tap handler.
+    const result=sensor.requestPermission ? await sensor.requestPermission() : 'granted';
+    if (request!==motion.request) return;
+    if (result!=='granted') return disableMotion('未获运动权限，已切换触屏',true);
+    calibrateMotion();
+    window.addEventListener('deviceorientation',orientationSample);
+  } catch {
+    if (request===motion.request) disableMotion('无法开启体感，已切换触屏',true);
+  }
+}
+function screenTurned() {
+  if (motion.phase!=='on' && motion.phase!=='calibrating') return;
+  if (mode==='driving') pause();
+  calibrateMotion();
+}
+function updateSteering(now,dt) {
+  if (motion.phase==='calibrating' && now-motion.started>4500) {
+    disableMotion(motion.sampleAt ? '校准超时，握稳后可重试' : '未收到方向数据，请用手机浏览器重试',true);
+  }
+  if (motion.phase==='on') {
+    const age=now-motion.sampleAt;
+    if (age>3000 && !document.hidden) {
+      disableMotion('方向信号中断，已切换触屏',true);
+    } else {
+      const raw=age>450 ? 0 : motion.angle-motion.zero;
+      motion.filtered=ease(motion.filtered,raw,15,dt);
+    }
+  }
+  const axis=tiltAxis(motion.filtered);
+  input.tilt=padPointer===null ? axis : padInput;
+  const value=input.left || input.right ? Number(input.right)-Number(input.left) : input.tilt;
+  const meter=mode==='driving' ? $('wheelTrace') : $('motionMeter');
+  meter.style.setProperty('--steer',(50+value*48).toFixed(1)+'%');
+  if (mode==='loading') ride.lean=axis*.85;
+}
+$('motionSwitch').onclick=toggleMotion;
+$('recenter').onclick=calibrateMotion;
+if (screen.orientation?.addEventListener) screen.orientation.addEventListener('change',screenTurned);
+else window.addEventListener('orientationchange',screenTurned);
+
 function syncInput() {
   const pressed=new Set(held.values());
+  const padActive=padPointer!==null && !pressed.has('left') && !pressed.has('right');
   for (const button of actionButtons) {
     const key=button.dataset.action;
-    const active=pressed.has(key) && !((key==='pedal' || key==='drift') && pressed.has('brake'));
+    const steering=padActive && ((key==='left' && padInput<0) || (key==='right' && padInput>0));
+    const suppressed=pressed.has('brake') && (key==='pedal' || key==='drift');
+    const active=steering || (pressed.has(key) && !suppressed);
     // Braking suppresses a slide, but releasing the brake isn't a new Shift press.
     input[key]=pressed.has(key);
     button.classList.toggle('active', active);
@@ -5760,9 +5990,12 @@ function syncInput() {
 }
 function releaseAll() {
   held.clear();
+  padPointer=flick=null;
+  padInput=input.tilt=0;
   syncInput();
 }
 function showGame(active) {
+  if(mobile) $('loading').prepend($('motionPanel'));
   $('hud').hidden=!active;
   $('pause').hidden=!active;
   $('loading').hidden=active;
@@ -5772,9 +6005,11 @@ function showGame(active) {
 }
 
 function startRide() {
+  if($('startButton').disabled) return;
   enableAudio();
   releaseAll();
   ride=newRide(selected);
+  ride.autoPedal=mobile;
   ride.speed=4.5;
   ride.day = book.day;
   ride.matter = familyMatters[book.matter];
@@ -5815,6 +6050,7 @@ function showDialog(title, content, actions) {
 }
 function resume() {
   releaseAll();
+  if (mobile) $('loading').prepend($('motionPanel'));
   mode='driving';
   enableAudio();
   lastFrame=performance.now();
@@ -5828,8 +6064,14 @@ function pause() {
   bgm?.pause();
   showDialog('歇口气', '<p>已骑 '+Math.floor(ride.distance)+' 米，还剩 <b>'+ride.cargo+' 串</b>香蕉。</p>'+instructions,
     [['继续骑',resume],['重新装车',backToLoads]]);
+  if (mobile) $('message').prepend($('motionPanel'));
 }
-const instructions =
+const instructions = mobile ?
+  '<p><b>自动蹬车</b>　松刹即走，陡坡高速时自动滑行回体力。压弯和刹车由你控制。</p>'+
+  '<p><b>体感转向</b>　开启后将屏幕朝向自己，握稳校准。像打方向盘一样转动手机，哪边低就往哪边压，转约 18° 压满。暂停可重新校准，左下方可随时滑动接管。</p>'+
+  '<p><b>漂移与扒车</b>　向弯内压并按住漂移，金条满后松手回正。车尾黄圈亮起按住扒车，亮红灯就松手，刹车可紧急脱离。</p>'+
+  '<p><b>护货与救车</b>　从香蕉货架向上划丢一串，恢复平衡，还能滑倒追兵。快摔倒时朝提示方向转动并稳住。</p>'+
+  '<p><b>村中岔路</b>　左转走大路，见到老约翰按住刹车帮忙。右转省 24 米。每串 10 蕉币，家用按天结算。</p>' :
   '<p><b>出发</b>　每串 10 蕉币，家用和存款按天结算。空格蹬车，松开回体力。S 或 ↓ 刹车，A / D 左右压车。手机可同时按多个按钮。</p>' +
   '<p><b>扒货车</b>　车尾黄圈亮起时，重新按住 Shift 或「扒车」借力回体力，轻点方向稳住货架。尾灯亮、喇叭响就松手，奖励 8 蕉币。刹车可紧急脱离，松晚会追尾掉货。</p>' +
   '<p><b>路上同行</b>　跟紧运蕉人省体力。下坡抢在小黑闪电前面到谷底，赢 15 蕉币。村口左压走大路，看到老约翰摔倒可按住刹车帮忙。右压走近道省 24 米。</p>' +
@@ -5838,7 +6080,7 @@ const instructions =
 dialog.addEventListener('cancel',event=>{
   if(mode==='loading') return;
   event.preventDefault();
-  if(mode==='paused') { dialog.close(); resume(); }
+  if(mode==='paused' && !$('startButton').disabled) { dialog.close(); resume(); }
 });
 function afterFall() {
   mode='fallen';
@@ -5932,7 +6174,7 @@ function bendCue(s, road) {
     const advice = next.bend ? '接下来准备' + (next.bend < 0 ? '左压' : '右压') :
       next.gravel ? '前方碎石，准备减速' : '保持车身回正';
     return {symbol:'↑', heading:s.released ? '稳住车身' : '松手回正！',
-      advice:s.released ? advice : s.slideMetres > 0 ? '松开漂移和方向，弹射出弯' : '松开方向和刹车，抓住出弯时机',
+      advice:s.released ? advice : s.slideMetres > 0 ? '松开漂移，回正弹射出弯' : '松开刹车，回正车身',
       style:'release', fill:remaining / exit};
   }
   if (remaining < 3.4 || (next.bend && remaining <= exit)) {
@@ -5945,12 +6187,12 @@ function bendCue(s, road) {
   if (!s.drifting && speed > high && speed <= slideRange.high) {
     advice = action + ' + 漂移，稳住后轮';
   } else if (speed > high) {
-    advice = '收脚，轻刹并' + action;
+    advice = '轻刹并' + action;
     style = 'warn';
   } else if (!correct) {
     if (Math.abs(s.demand) > .42) style = 'warn';
   } else if (speed < low) {
-    advice = s.brake ? '松开刹车，保持' + action : '轻蹬提速，保持' + action;
+    advice = s.brake ? '松开刹车，保持' + action : s.autoPedal ? '保持' + action + '，自动提速' : '轻蹬提速，保持' + action;
   } else if (charge === 1) {
     style = 'charged';
     advice = s.drifting ? '保持漂移，等回正提示' : '稳住，等回正提示';
@@ -5965,7 +6207,7 @@ function truckCue(s, v) {
   if (v.warning) {
     const time = (Math.ceil(v.warning*10)/10).toFixed(1);
     return {symbol:'!', heading:'松手！货车急刹 · '+time+' 秒',
-      advice:'松开 Shift 或扒车键，刹车可脱离', style:'urgent', fill:v.warning/driver.warning};
+      advice:s.autoPedal ? '松开扒车键，刹车可脱离' : '松开 Shift 或扒车键，刹车可脱离', style:'urgent', fill:v.warning/driver.warning};
   }
   if (v.towing) {
     const side = loadOffset(s);
@@ -5979,9 +6221,9 @@ function truckCue(s, v) {
   if (canGrab(s)) {
     const window = Math.min(driver.offer-v.time, (v.end-s.distance-6-driver.warning*Math.max(s.speed,driver.speed))/s.speed);
     return {symbol:'↗', heading:v.company ? '小黑闪电邀你一起扒车' : driver.name+' · 可以扒车',
-      advice:s.shiftHeld ? '先松开，再重新按住扒车键' : '按住 Shift 或「扒车」借力', style:'offer',fill:clamp(window/2,0,1)};
+      advice:s.shiftHeld ? '先松开，再重新按住扒车键' : s.autoPedal ? '按住「扒车」借力' : '按住 Shift 或「扒车」借力', style:'offer',fill:clamp(window/2,0,1)};
   }
-  const action = s.brake ? '松开刹车' : s.speed < 3 ? '蹬车跟上' : s.line < 0 ? '轻压右侧回中' : '轻压左侧回中';
+  const action = s.brake ? '松开刹车' : s.speed < 3 ? '加速跟上' : s.line < 0 ? '轻压右侧回中' : '轻压左侧回中';
   return {symbol:'↑', heading:driver.name+'在前面', advice:action+'，靠近车尾', style:'event'};
 }
 
@@ -5998,7 +6240,7 @@ function rideCue(s, road) {
     const action = moveRight ? '右压' : '左压';
     const time = (Math.ceil(s.rescue * 10) / 10).toFixed(1);
     return {symbol:moveRight ? '→' : '←', heading:'救车！还剩 ' + time + ' 秒',
-      advice:s.pedal ? '松开蹬车，按住' + action : s.rescueHold ? '保持方向，就快扶稳了' : '按住' + action + '，扶正车身',
+      advice:s.rescueHold ? '保持方向，就快扶稳了' : s.autoPedal ? '向' + action + '，保持到扶稳' : (s.pedal ? '松开蹬车，按住' : '按住') + action,
       style:'rescue', fill:s.rescue / rescueSeconds};
   }
   if (s.noteKind === 'save' && s.noteTime > 0) {
@@ -6010,7 +6252,7 @@ function rideCue(s, road) {
     const close = s.distance >= roadsideHelp.near;
     const heading = close ? '老约翰摔倒了' : '前方有人摔倒 · '+Math.ceil(roadsideHelp.near-s.distance)+' 米';
     if (!close) {
-      const advice = s.speed < 2 ? '松开刹车，先蹬车靠近' : '靠近后按住刹车帮忙';
+      const advice = s.speed < 2 ? '松开刹车，先靠近' : '靠近后按住刹车帮忙';
       return {symbol:'↑',heading,advice,style:'event'};
     }
     const advice = s.helpTime ? '按住刹车，扶他一把' : '按住刹车帮忙，或继续赶路';
@@ -6020,19 +6262,20 @@ function rideCue(s, road) {
     return {symbol:'←',heading:'鸡笼摩托 · 侧风',advice:'向左轻压，扶稳货架',style:'event'};
   }
   if (s.speed < 1.3) {
+    if (s.autoPedal) return {symbol:'↑',heading:s.brake?'刹车中':'自动起步',advice:s.brake?'松开刹车继续骑行':'左右压车，保持平衡'};
     return {symbol:'↑', heading:'按住蹬车起步', advice:s.brake ? '先松开刹车' : '空格或屏幕右下角'};
   }
   if (s.routeChoice) {
     return {symbol:'↔', heading:'村中岔路 · '+Math.ceil(fork.start-s.distance)+' 米',
-      advice:'点左压走大路　点右压省 24 米', style:'event',fill:(fork.start-s.distance)/(fork.start-fork.prompt)};
+      advice:'左压走大路　右压省 24 米', style:'event',fill:(fork.start-s.distance)/(fork.start-fork.prompt)};
   }
   if (Math.abs(s.line) > road.width*.78 && s.strain > .43) {
     const right = s.line < 0;
-    return {symbol:right?'→':'←', heading:'后轮打滑', advice:'收脚，向' + (right ? '右' : '左') + '扶正', style:'warn'};
+    return {symbol:right?'→':'←', heading:'后轮打滑', advice:'向' + (right ? '右' : '左') + '扶正，稳住车把', style:'warn'};
   }
   if (s.loose > .4 && !segment.bend) {
     const left = s.looseSide < 0;
-    return {symbol:left?'→':'←', heading:(left?'左':'右')+'侧香蕉要掉了', advice:'松开蹬车，轻压'+(left?'右':'左')+'侧扶正', style:'warn', fill:1-s.loose};
+    return {symbol:left?'→':'←', heading:(left?'左':'右')+'侧香蕉要掉了', advice:'轻压'+(left?'右':'左')+'侧扶正', style:'warn', fill:1-s.loose};
   }
   if (segment.bend) return bendCue(s, road);
   if (segment.bridge || road.shortcut) {
@@ -6040,7 +6283,7 @@ function rideCue(s, road) {
     const fast = s.speed > target + .6;
     const side = loadOffset(s);
     let advice = Math.abs(side)>.085 ? (side<0 ? '轻压右侧' : '轻压左侧')+'，回到路中央' : '居中滑行，留意两侧香蕉';
-    if (fast) advice = '收脚，刹到 '+Math.round(target*3.6)+' km/h';
+    if (fast) advice = '刹到 '+Math.round(target*3.6)+' km/h';
     return {symbol:fast?'↓':'↑', heading:segment.bridge?'独木桥 · '+Math.ceil(toNext)+' 米':'山间近道', advice, style:fast?'warn':'event'};
   }
   if (segment.descent && !s.gust) {
@@ -6089,15 +6332,21 @@ function rideCue(s, road) {
   }
   if (s.activeEvent) return {symbol:'!', heading:s.activeEvent.title, advice:s.activeEvent.detail, style:'event'};
   if (Math.abs(s.lean) > .38) return {symbol:'↑', heading:segment.name, advice:'松开压弯，回正车身'};
-  if (s.tired) return {symbol:'↑', heading:segment.name, advice:'松开蹬车，缓一缓'};
-  if (!next) return {symbol:'↑', heading:'集市就在前面', advice:'蹬车冲过门楼'};
+  if (s.tired) return {symbol:'↑', heading:segment.name, advice:s.autoPedal?'体力不足，借下坡缓一缓':'松开蹬车，缓一缓'};
+  if (!next) return {symbol:'↑', heading:'集市就在前面', advice:'稳住车身，冲过门楼'};
+  if (s.autoPedal) {
+    const incline = Math.abs(grade)>2 ? ' · '+(grade<0?'下坡 ':'上坡 ')+Math.round(Math.abs(grade))+'%' : '';
+    return {symbol:grade < -2?'↘':grade > 2?'↗':'↑',heading:segment.name+incline,
+      advice:s.brake ? '松开刹车继续骑行' : s.pedal ? '自动蹬车，注意前方路况' : '借坡滑行，恢复体力'};
+  }
   if (grade < -2) return {symbol:'↘', heading:segment.name+' · 下坡 '+Math.round(-grade)+'%', advice:'松开蹬车，借坡滑行'};
   if (grade > 2) return {symbol:'↗', heading:segment.name+' · 上坡 '+Math.round(grade)+'%', advice:s.pedal?'保持蹬车，带住速度':'按住蹬车爬坡'};
   return {symbol:'↑', heading:segment.name, advice:'按住蹬车，松开滑行'};
 }
 
 function guidance() {
-  const cue = rideCue(ride, roadAt(ride.distance, ride.lastRouteChoice));
+  const road = roadAt(ride.distance, ride.lastRouteChoice);
+  const cue = rideCue(ride,road);
   $('turnSymbol').textContent = cue.symbol;
   $('terrain').textContent = cue.heading;
   $('advice').textContent = cue.advice;
@@ -6109,6 +6358,11 @@ function guidance() {
   const warning = holding && ride.traffic.warning > 0;
   const ready = canGrab(ride);
   const button = $('towButton');
+  if (mobile) {
+    const approaching = road.next?.bend && road.next.start-ride.distance < Math.max(14,ride.speed*1.8);
+    const show = ready || holding || input.drift || road.segment.bend || approaching;
+    button.hidden = !show || ride.rescue>0;
+  }
   button.classList.toggle('ready',ready);
   button.classList.toggle('holding',holding && !warning);
   button.classList.toggle('urgent',warning);
@@ -6130,7 +6384,7 @@ function updateChaseHud(s) {
   });
   $('toss').disabled = s.cargo <= 1 || s.throwTime>0 || s.rescue>0 || Boolean(s.traffic?.towing);
   $('toss').classList.toggle('ready', canTrip && !$('toss').disabled);
-  $('tossLabel').textContent = s.throwTime ? s.throwTime.toFixed(1)+'s' : canTrip ? '扔香蕉' : '割蕉';
+  $('tossLabel').textContent = mobile ? '↑ 扔蕉' : s.throwTime ? s.throwTime.toFixed(1)+'s' : canTrip ? '扔香蕉' : '割蕉';
   const special = $('special');
   let hint = '';
   const racing = s.race && !s.race.done;
@@ -6148,7 +6402,7 @@ function updateChaseHud(s) {
   else if (s.runners.some(r=>r.shortcutTime>0)) hint = '贫穷抄近道 · 追兵逼近';
   else if (Math.abs(s.rightCargo - s.leftCargo) >= 2) hint = (s.leftCargo>s.rightCargo?'左':'右')+'侧偏重 · 割蕉可调平';
   else if (s.runners.some(r=>!r.gap)) hint = '负重前行 · 极限压弯甩掉乘客';
-  else if (canTrip) hint = '贫穷逼近 · 割蕉可滑倒追兵';
+  else if (canTrip) hint = mobile ? '贫穷逼近 · 从香蕉向上划' : '贫穷逼近 · 割蕉可滑倒追兵';
   else if (s.streak) hint = '连续压弯 '+s.streak+' / 3';
   special.classList.toggle('gold',s.golden>0);
   special.classList.toggle('rival',Boolean(racing));
@@ -6232,6 +6486,7 @@ function updateHud() {
 function frame(now) {
   const dt=clamp((now-lastFrame)/1000,0,.1);
   lastFrame=now;
+  if (mobile) updateSteering(now,dt);
   if(mode==='driving' || mode==='falling') {
     for(const drop of ride.losses) drop.time+=dt;
     if(ride.losses.length) ride.losses=ride.losses.filter(drop=>drop.time<1.3);
@@ -6280,13 +6535,52 @@ function frame(now) {
 }
 
 loadSlider.addEventListener('input',()=>choose(loadSlider.valueAsNumber));
-$('toss').onclick=()=>{
-  if (mode === 'driving') tossBanana(ride);
+$('toss').onclick=event=>{
+  if (mode === 'driving' && (!mobile || event.detail===0)) tossBanana(ride);
 };
+if (mobile) {
+  const zone=$('toss');
+  zone.setAttribute('aria-label','从货架向上划扔一串香蕉');
+  zone.addEventListener('pointerdown',e=>{
+    if (mode!=='driving' || e.button!==0 || flick) return;
+    zone.setPointerCapture(e.pointerId);
+    flick={id:e.pointerId,x:e.clientX,y:e.clientY};
+  });
+  zone.addEventListener('pointerup',e=>{
+    if (flick?.id!==e.pointerId || mode!=='driving') return;
+    const dy=flick.y-e.clientY;
+    if (dy>34 && dy>Math.abs(flick.x-e.clientX)) tossBanana(ride);
+    flick=null;
+  });
+  zone.addEventListener('lostpointercapture',e=>{if(flick?.id===e.pointerId) flick=null;});
+  const pad=$('leanPad');
+  function movePad(e) {
+    if(e.pointerId!==padPointer) return;
+    const box=pad.getBoundingClientRect();
+    const x=2*(e.clientX-box.left)/box.width-1;
+    padInput=Math.abs(x)<.09 ? 0 : clamp(x*2,-1,1);
+    syncInput();
+  }
+  pad.addEventListener('pointerdown',e=>{
+    if(mode!=='driving' || e.button!==0 || padPointer!==null) return;
+    e.preventDefault();
+    pad.setPointerCapture(e.pointerId);
+    padPointer=e.pointerId;
+    movePad(e);
+  });
+  pad.addEventListener('pointermove',movePad);
+  function releasePad(e) {
+    if (e.pointerId!==padPointer) return;
+    padPointer=null;
+    padInput=0;
+    syncInput();
+  }
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) pad.addEventListener(type,releasePad);
+}
 paintLoad($('cargoIcon'),1);
 paintTitle();
 $('startButton').onclick=startRide;
-$('help').onclick=()=>showDialog('V0.7 · 借我一程',instructions,[['知道了',()=>{}]]);
+$('help').onclick=()=>showDialog(mobile ? '体感试玩 · 骑行说明' : 'V0.7 · 借我一程',instructions,[['知道了',()=>{}]]);
 $('pause').onclick=pause;
 $('audio').onclick=()=>{
   muted=!muted;
@@ -6325,6 +6619,7 @@ window.addEventListener('keyup',event=>{
   if(held.delete(event.code)) syncInput();
 });
 for(const button of actionButtons) {
+  if(mobile && button.parentElement===$('leanPad')) continue;
   button.addEventListener('pointerdown',event=>{
     if(mode!=='driving' || event.button!==0) return;
     event.preventDefault();
@@ -6340,7 +6635,16 @@ for(const button of actionButtons) {
   }
 }
 window.addEventListener('blur',()=>{releaseAll();pause();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden) pause();});
+document.addEventListener('visibilitychange',()=>{
+  if (document.hidden) return pause();
+  // Mobile browsers suspend sensor events while the tab is in the background.
+  if (motion.phase==='calibrating') calibrateMotion();
+  if (motion.phase==='on') {
+    motion.filtered=0;
+    motion.angle=motion.zero;
+    motion.sampleAt=performance.now();
+  }
+});
 choose(selected);
 showGame(false);
 requestAnimationFrame(frame);
